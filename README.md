@@ -51,7 +51,7 @@ npm run lint
 npm run format
 ```
 
-Every push to `main` is checked and published to GitHub Pages.
+Every push to `main` is checked and published to GitHub Pages. This needs **Settings → Pages → Source** set to **GitHub Actions** once.
 
 ## Change an animation
 
