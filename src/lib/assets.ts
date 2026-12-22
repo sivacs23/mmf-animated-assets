@@ -11,7 +11,7 @@ export const RATIOS = {
   "16x9": [1920, 1080],
   "9x16": [1080, 1920],
 } as const
-// Same colours as rig3d/export_colors.py
+// Same colours as tools/pipeline/export_colors.py
 export const GROUNDS = {
   transparent: { name: "Transparent", color: null },
   light: { name: "Light", color: "#ffffff" },
@@ -97,50 +97,3 @@ export function assetsFor(c: Choice): Asset[] {
 export function formatSize(b: number) {
   return b < 1048576 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1048576).toFixed(1)} MB`
 }
-
-export const SNIPPETS = {
-  Web: (c: Choice) => `<div id="momo"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js"></script>
-<script>
-  var momo = lottie.loadAnimation({
-    container: document.getElementById("momo"),
-    renderer: "svg",
-    autoplay: false,
-    path: "${baseName(c)}.json"
-  });
-  // intro once, then loop
-  momo.addEventListener("DOMLoaded", function () {
-    momo.playSegments([[0, 30], [30, 120]], true);
-  });
-</script>`,
-  KBZPay: (c: Choice) => `<div id="momo" style="width:100%;height:66vw"></div>
-<script src="momo-player.js"></script>
-<script>
-  // fits any box, plays the intro once, then loops
-  var player = momo.mount(document.getElementById("momo"), {
-    state: "${c.state}",
-    base: ""   // folder with the kit files, e.g. "momo/"
-  });
-</script>`,
-  Android: (c: Choice) => `// app/src/main/assets/${baseName(c)}.json
-// implementation("com.airbnb.android:lottie-compose:<version>")
-val momo by rememberLottieComposition(
-    LottieCompositionSpec.Asset("${baseName(c)}.json"))
-val player = rememberLottieAnimatable()
-
-LaunchedEffect(momo) {
-    player.animate(momo, clipSpec = LottieClipSpec.Marker("intro"))
-    player.animate(momo, clipSpec = LottieClipSpec.Marker("loop"),
-        iterations = LottieConstants.IterateForever)
-}
-LottieAnimation(momo, { player.progress })`,
-  iOS: (c: Choice) => `// Add ${baseName(c)}.json to the app target
-import Lottie
-
-let momo = LottieAnimationView(name: "${baseName(c)}")
-momo.contentMode = .scaleAspectFit
-momo.play(fromFrame: 0, toFrame: 30, loopMode: .playOnce) { _ in
-    momo.play(fromFrame: 30, toFrame: 120, loopMode: .loop)
-}`,
-} as const
-export type Platform = keyof typeof SNIPPETS

@@ -4,7 +4,6 @@ const C = require("../browser.cjs"),
   D = require("path").join(__dirname, "../../build"),
   R = require("path").join(__dirname, "../../dist").replace(/\\/g, "/"),
   sl = (t) => new Promise((r) => setTimeout(r, t)),
-  z = require("zlib"),
   [, , k, sel, phone] = process.argv,
   [st, ra, bg] = sel.split("/"),
   id = `momo_${st}_${ra}_${bg}`,
@@ -121,25 +120,18 @@ const C = require("../browser.cjs"),
       all.every((f) => seen.has(f)),
       seen.size + " of " + all.length,
     )
+    ck("no Download all button", !(await p.E("document.body.innerText.includes('Download all')")))
+    await click(tab("Developers"), "Developers again")
     await click(
-      `[...document.querySelectorAll('button')].find(e=>e.textContent.trim().startsWith('Download all'))`,
-      "Download all",
+      "[...document.querySelectorAll('[data-slot=sheet-content] button')].find(e=>e.textContent.trim()==='Install guide')",
+      "Install guide",
     )
-    const total = all.reduce((a, f) => a + fs.statSync(src(f)).size + 30 + 46 + 2 * f.length, 22),
-      Z = await got(id + ".zip", total)
-    let c = 0,
-      i = 0
-    if (Z)
-      while (Z.readUInt32LE(i) === 0x04034b50) {
-        const q = Z.readUInt32LE(i + 18),
-          m = Z.readUInt16LE(i + 26),
-          f = Z.toString("utf8", i + 30, i + 30 + m),
-          d = Z.subarray(i + 30 + m, i + 30 + m + q)
-        if (d.equals(fs.readFileSync(src(f))) && z.crc32(d) === Z.readUInt32LE(i + 14) && f.startsWith(id)) c++
-        i += 30 + m + q
-      }
-    ck("zip holds exactly the selection", c === all.length, c + " files")
-    await click(tab("Developers"), "dev")
+    const j = id + ".json"
+    if (fs.existsSync(dir + "/" + j)) fs.unlinkSync(dir + "/" + j)
+    await click(`document.querySelector('[data-slot=sheet-content] a[download="${j}"]')`, "guide download")
+    const jf = fs.readFileSync(src(j)),
+      jg = await got(j, jf.length)
+    ck("guide saves the selected Lottie", jg && jg.equals(jf))
     await click(tab("KBZPay"), "KBZPay")
     const kit = fs.readFileSync(R + "/files/momo_kbzpay_kit.zip")
     await click("document.querySelector('a[download=\"momo_kbzpay_kit.zip\"]')", "kit")

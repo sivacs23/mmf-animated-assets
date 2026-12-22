@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react"
-import { DownloadIcon } from "lucide-react"
+import { BookOpenIcon, DownloadIcon } from "lucide-react"
 import { AppSidebar } from "@/components/app-sidebar"
-import { DownloadPanel } from "@/components/download-panel"
 import { GroundTabs, RatioTabs } from "@/components/pickers"
+import { SidePanel, type View } from "@/components/side-panel"
 import { Stage } from "@/components/stage"
 import { Button } from "@/components/ui/button"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
@@ -26,6 +26,11 @@ function fromLink(old: Choice): Choice {
 export default function App() {
   const [choice, setChoice] = useState(() => fromLink(START))
   const [open, setOpen] = useState(false)
+  const [view, setView] = useState<View>("download")
+  const show = (v: View) => {
+    setView(v)
+    setOpen(true)
+  }
   const pick = useCallback((part: Partial<Choice>) => setChoice((c) => ({ ...c, ...part })), [])
 
   useEffect(() => {
@@ -52,7 +57,7 @@ export default function App() {
             open && "lg:pr-[27rem]",
           )}
         >
-          <header className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 pt-4 md:px-6 md:pt-5 @min-[54rem]:grid-cols-[1fr_auto_1fr]">
+          <header className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 pt-4 md:px-6 md:pt-5 @min-[62rem]:grid-cols-[1fr_auto_1fr]">
             <div className="flex min-w-0 items-center gap-3">
               <SidebarTrigger className="size-10 bg-background md:hidden" variant="outline" />
               <div className="min-w-0">
@@ -62,18 +67,37 @@ export default function App() {
                 </p>
               </div>
             </div>
-            <Button
-              size="lg"
-              className={cn("h-10 px-4 @min-[54rem]:order-3 @min-[54rem]:justify-self-end", open && "lg:invisible")}
-              id="open-downloads"
-              aria-expanded={open}
-              aria-haspopup="dialog"
-              onClick={() => setOpen(true)}
+            <div
+              className={cn(
+                "flex items-center gap-2 @min-[62rem]:order-3 @min-[62rem]:justify-self-end",
+                open && "lg:invisible",
+              )}
             >
-              <DownloadIcon data-icon="inline-start" /> Download
-            </Button>
+              {/* On phones the guide opens from the download panel: there is no room for both here */}
+              <Button
+                size="lg"
+                variant="outline"
+                className="hidden h-10 bg-background px-4 @min-[36rem]:inline-flex"
+                id="open-guide"
+                aria-expanded={open && view === "guide"}
+                aria-haspopup="dialog"
+                onClick={() => show("guide")}
+              >
+                <BookOpenIcon data-icon="inline-start" /> Install guide
+              </Button>
+              <Button
+                size="lg"
+                className="h-10 px-4"
+                id="open-downloads"
+                aria-expanded={open && view === "download"}
+                aria-haspopup="dialog"
+                onClick={() => show("download")}
+              >
+                <DownloadIcon data-icon="inline-start" /> Download
+              </Button>
+            </div>
             <RatioTabs
-              className="col-span-2 justify-self-center @min-[54rem]:order-2 @min-[54rem]:col-span-1"
+              className="col-span-2 justify-self-center @min-[62rem]:order-2 @min-[62rem]:col-span-1"
               value={choice.ratio}
               onPick={(ratio) => pick({ ratio })}
             />
@@ -85,7 +109,7 @@ export default function App() {
             MoMo Finance Assets | Crafted by Design Team at CodeStax.Ai
           </footer>
         </SidebarInset>
-        <DownloadPanel open={open} onOpen={setOpen} choice={choice} onPick={pick} />
+        <SidePanel open={open} view={view} onOpen={setOpen} onView={setView} choice={choice} onPick={pick} />
       </SidebarProvider>
       <Toaster theme="light" position="bottom-center" />
     </TooltipProvider>

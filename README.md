@@ -22,6 +22,8 @@ Four animations (Ready, In Progress, Overdue, Loan Completed), five ratios (3:2,
 
 Lottie files run at 30 fps. Frames 0 to 30 are the intro, 30 to 120 the loop, marked `intro` and `loop`. The other animated formats hold the loop only.
 
+**Install guide** on the page has short steps and ready code for Web, React, KBZPay, Android and iOS.
+
 The KBZPay mini app should use [`mini-app/`](mini-app): a small player that fits any screen, with an [example](mini-app/example.html).
 
 ## Folders
@@ -52,6 +54,14 @@ npm run format
 ```
 
 Every push to `main` is checked and published to GitHub Pages. This needs **Settings → Pages → Source** set to **GitHub Actions** once.
+
+To test the install guide, run this after a build. It follows the Web, React and KBZPay steps and checks that each one plays:
+
+```
+node tools/checks/check-guide.cjs overdue/1x1/dark
+```
+
+The steps are in [`src/lib/guide.ts`](src/lib/guide.ts). Android and iOS steps are not covered by the test.
 
 ## Change an animation
 
