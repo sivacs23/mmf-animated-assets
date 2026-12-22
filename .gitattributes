@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.sh text eol=lf
+
+*.png binary
+*.webp binary
+*.avif binary
+*.gif binary
+*.mp4 binary
+*.webm binary
+*.lottie binary
+
+# exported animations: no line-ending changes, no text diffs
+public/files/**/*.json -text -diff linguist-generated
+mini-app/momo-player.js -diff linguist-generated

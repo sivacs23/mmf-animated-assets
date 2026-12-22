@@ -1,0 +1,10 @@
+{
+  "plugins": ["react", "typescript", "import", "jsx-a11y"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-unused-vars": ["error", { "caughtErrors": "none" }],
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/no-noninteractive-tabindex": "off"
+  },
+  "ignorePatterns": ["src/components/ui/**"]
+}

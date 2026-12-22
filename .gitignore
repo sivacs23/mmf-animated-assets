@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+__pycache__/
+.venv/
+*.log
+.DS_Store
+.env*
+
+# made by tools/build-manifest.cjs before every build
+public/assets/files.js
+public/assets/momo-player.js
+public/assets/preview_*.js
+public/assets/*.webp.lottie
+public/files/*.zip

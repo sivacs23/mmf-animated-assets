@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Momo animation example</title>
+    <!-- Fetch everything at once instead of one after another: faster first load on slow networks -->
+    <link rel="preload" href="momo_ready_preview.webp" as="image" />
+    <link rel="preload" href="momo_ready.avif.lottie" as="fetch" crossorigin />
+    <style>
+      body {
+        margin: 0;
+      }
+      #momo {
+        width: 100%;
+        height: 66vw;
+        max-height: 480px;
+      } /* any size or shape works */
+    </style>
+  </head>
+  <body>
+    <div id="momo"></div>
+    <script src="momo-player.js"></script>
+    <script>
+      // state: ready, in_progress, overdue or loan_completed (change the two preload lines above to match).
+      // Serve .js with gzip or Brotli. The .lottie files are already compressed.
+      window.R = new Promise(function (done) {
+        window.player = momo.mount(document.getElementById("momo"), {
+          state: "ready",
+          base: "",
+          onready: function () {
+            done("ready " + Math.round(performance.now()))
+          },
+        })
+      })
+    </script>
+  </body>
+</html>
