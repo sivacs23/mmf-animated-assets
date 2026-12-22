@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeftIcon } from "lucide-react"
+import { ArrowLeftIcon, BookOpenIcon } from "lucide-react"
 import { DownloadList } from "@/components/download-list"
 import { InstallGuide } from "@/components/install-guide"
 import { GroundTabs } from "@/components/pickers"
@@ -7,9 +7,9 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { useMediaQuery } from "@/hooks/use-media-query"
-import { GROUNDS, STATES, ratioName, type Choice } from "@/lib/assets"
+import { GROUNDS, ratioName, type Choice } from "@/lib/assets"
 import type { Platform } from "@/lib/guide"
 import { cn } from "@/lib/utils"
 
@@ -80,10 +80,8 @@ export function SidePanel({ open, view, moved, onOpen, onMove, choice, onPick }:
               ? "Steps to add the selected animation to your app"
               : "Files for the selected animation, ratio and background"}
           </SheetDescription>
-          <div className="flex flex-wrap gap-1.5" aria-label="Your selection">
-            <Badge variant="secondary" className="h-7 px-2.5 text-sm">
-              {STATES[choice.state].name}
-            </Badge>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-sm text-muted-foreground">Selected</span>
             <Badge variant="secondary" className="h-7 px-2.5 text-sm tabular-nums">
               {ratioName(choice.ratio)}
             </Badge>
@@ -98,7 +96,8 @@ export function SidePanel({ open, view, moved, onOpen, onMove, choice, onPick }:
         <ScrollArea key={view} className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
           <div
             className={cn(
-              "p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]",
+              "p-5",
+              guide && "pb-[max(1.25rem,env(safe-area-inset-bottom))]",
               moved && "animate-in duration-200 fade-in motion-reduce:animate-none",
               moved === "forward" && "slide-in-from-right-6",
               moved === "back" && "slide-in-from-left-6",
@@ -107,10 +106,17 @@ export function SidePanel({ open, view, moved, onOpen, onMove, choice, onPick }:
             {guide ? (
               <InstallGuide choice={choice} platform={platform} onPlatform={setPlatform} />
             ) : (
-              <DownloadList choice={choice} onPick={onPick} guideRef={toGuide} onGuide={() => onMove("forward")} />
+              <DownloadList choice={choice} onPick={onPick} />
             )}
           </div>
         </ScrollArea>
+        {!guide && (
+          <SheetFooter className="border-t p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+            <Button ref={toGuide} variant="outline" size="lg" className="h-11 w-full" onClick={() => onMove("forward")}>
+              <BookOpenIcon data-icon="inline-start" /> Install guide
+            </Button>
+          </SheetFooter>
+        )}
       </SheetContent>
     </Sheet>
   )

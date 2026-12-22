@@ -1,5 +1,4 @@
 import {
-  BookOpenIcon,
   CodeXmlIcon,
   FileImageIcon,
   FileVideoIcon,
@@ -23,14 +22,9 @@ const ICONS: Record<string, LucideIcon> = {
   "_design.json": PenToolIcon,
 }
 
-type Props = {
-  choice: Choice
-  onPick: (c: Partial<Choice>) => void
-  onGuide: () => void
-  guideRef: React.Ref<HTMLButtonElement>
-}
+type Props = { choice: Choice; onPick: (c: Partial<Choice>) => void }
 
-export function DownloadList({ choice, onPick, onGuide, guideRef }: Props) {
+export function DownloadList({ choice, onPick }: Props) {
   const list = (who: Audience) => (
     <ItemGroup className="gap-2">
       {assetsFor(choice)
@@ -78,9 +72,6 @@ export function DownloadList({ choice, onPick, onGuide, guideRef }: Props) {
         <TabsTrigger value="designers">Designers</TabsTrigger>
       </TabsList>
       <TabsContent value="developers" className="flex flex-col gap-3">
-        <Button ref={guideRef} variant="outline" size="lg" className="h-11 w-full" onClick={onGuide}>
-          <BookOpenIcon data-icon="inline-start" /> Install guide
-        </Button>
         {list("developers")}
         {noVideo}
       </TabsContent>
