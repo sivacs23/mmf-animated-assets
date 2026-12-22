@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { BookOpenIcon, DownloadIcon } from "lucide-react"
 import { AppSidebar } from "@/components/app-sidebar"
 import { GroundTabs, RatioTabs } from "@/components/pickers"
-import { SidePanel, type View } from "@/components/side-panel"
+import { SidePanel, type Move, type View } from "@/components/side-panel"
 import { Stage } from "@/components/stage"
 import { Button } from "@/components/ui/button"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
@@ -27,8 +27,10 @@ export default function App() {
   const [choice, setChoice] = useState(() => fromLink(START))
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<View>("download")
+  const [moved, setMoved] = useState<Move>(null)
   const show = (v: View) => {
     setView(v)
+    setMoved(null)
     setOpen(true)
   }
   const pick = useCallback((part: Partial<Choice>) => setChoice((c) => ({ ...c, ...part })), [])
@@ -109,7 +111,18 @@ export default function App() {
             MoMo Finance Assets | Crafted by Design Team at CodeStax.Ai
           </footer>
         </SidebarInset>
-        <SidePanel open={open} view={view} onOpen={setOpen} onView={setView} choice={choice} onPick={pick} />
+        <SidePanel
+          open={open}
+          view={view}
+          moved={moved}
+          onOpen={setOpen}
+          onMove={(m) => {
+            setView(m === "forward" ? "guide" : "download")
+            setMoved(m)
+          }}
+          choice={choice}
+          onPick={pick}
+        />
       </SidebarProvider>
       <Toaster theme="light" position="bottom-center" />
     </TooltipProvider>

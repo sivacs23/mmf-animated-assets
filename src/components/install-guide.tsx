@@ -7,10 +7,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { assetsFor, keys, type Choice } from "@/lib/assets"
 import { GUIDES, type Guide, type Platform } from "@/lib/guide"
 
-export function InstallGuide({ choice }: { choice: Choice }) {
+type Props = { choice: Choice; platform: Platform; onPlatform: (p: Platform) => void }
+
+export function InstallGuide({ choice, platform, onPlatform }: Props) {
   const json = assetsFor(choice).find((a) => a.end === ".json")
   return (
-    <Tabs defaultValue={"Web" satisfies Platform} className="gap-5">
+    <Tabs value={platform} onValueChange={(p) => onPlatform(p as Platform)} className="gap-5">
       <TabsList className="w-full group-data-horizontal/tabs:h-10">
         {keys(GUIDES).map((p) => (
           <TabsTrigger key={p} value={p} className="px-1">

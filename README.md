@@ -61,6 +61,13 @@ To test the install guide, run this after a build. It follows the Web, React and
 node tools/checks/check-guide.cjs overdue/1x1/dark
 ```
 
+To walk every route between the page, the downloads and the guide with real clicks:
+
+```
+node tools/checks/check-navigation.cjs desktop
+node tools/checks/check-navigation.cjs phone
+```
+
 The steps are in [`src/lib/guide.ts`](src/lib/guide.ts). Android and iOS steps are not covered by the test.
 
 ## Change an animation
