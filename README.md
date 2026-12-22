@@ -77,6 +77,9 @@ python tools/checks/check_files.py build/frames ready 3x2 1x1 4x5 16x9 9x16
 # click every download on the built page
 npm run build
 node tools/checks/check-downloads.cjs http ready/1x1/transparent
+
+# or the same on the published page
+node tools/checks/check-downloads.cjs https://sivacs23.github.io/mmf-animated-assets/ ready/1x1/transparent phone
 ```
 
 Screen captures occasionally glitch, so always run `check_frames.py`. If it reports a set, render the bad frame again with `F=<number>`.

@@ -1,4 +1,4 @@
-// node tools/checks/check-downloads.cjs <file|http> <state/ratio/bg> [phone]: picks the choice by clicking, then clicks every download with real mouse events and compares bytes with dist/files
+// node tools/checks/check-downloads.cjs <file|http|https://address> <state/ratio/bg> [phone]: picks the choice by clicking, then clicks every download with real mouse events and compares bytes with dist/files
 const C = require("../browser.cjs"),
   fs = require("fs"),
   D = require("path").join(__dirname, "../../build"),
@@ -22,7 +22,7 @@ const C = require("../browser.cjs"),
     console.log(ok ? "  ok " : "  BAD", t, x)
   }
   try {
-    const dir = `${D}/dl/${k}_${id}${phone || ""}`
+    const dir = `${D}/dl/${k.replace(/\W+/g, "_")}_${id}${phone || ""}`
     fs.rmSync(dir, { recursive: true, force: true })
     fs.mkdirSync(dir, { recursive: true })
     const p = phone ? await b.page(390, 844, 2) : await b.page(1440, 1000, 1)
@@ -34,7 +34,12 @@ const C = require("../browser.cjs"),
       })
       .catch(() => {})
     await p.S("Page.navigate", {
-      url: k === "file" ? encodeURI("file:///" + R + "/index.html") : `http://127.0.0.1:${s.port}/index.html`,
+      url:
+        k === "file"
+          ? encodeURI("file:///" + R + "/index.html")
+          : k.startsWith("https:")
+            ? k
+            : `http://127.0.0.1:${s.port}/index.html`,
     })
     const t0 = Date.now()
     while (Date.now() - t0 < 20000 && !(await p.E("!!document.getElementById('open-downloads')").catch(() => false)))
@@ -43,9 +48,17 @@ const C = require("../browser.cjs"),
     console.log("  page up after", Date.now() - t0, "ms, sidebar items and width", early.join(" "))
     await sl(500)
     const click = async (js, what) => {
-      const q = await p.E(
-        `(()=>{const e=${js};if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);return[x,y,!!h&&(e.contains(h)||h.contains(e))]})()`,
-      )
+      // people wait for a closing menu too: give the element up to 5 s to be uncovered and still
+      const find = () =>
+        p.E(
+          `(()=>{const e=${js};if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,h=document.elementFromPoint(x,y);return[x,y,!!h&&(e.contains(h)||h.contains(e))]})()`,
+        )
+      let q, last
+      for (const t = Date.now(); Date.now() - t < 5000; await sl(60)) {
+        last = q
+        q = await find()
+        if (q?.[2] && last && q[0] === last[0] && q[1] === last[1]) break
+      }
       if (!q || !q[2]) {
         ck("can click " + what, false, JSON.stringify(q))
         return
@@ -133,7 +146,7 @@ const C = require("../browser.cjs"),
     const g = await got("momo_kbzpay_kit.zip", kit.length)
     ck("kit", g && g.equals(kit))
     ck("no page errors", p.errors() == 0, p.errors())
-    ck("page still open", /index\.html/.test(await p.E("location.href")))
+    ck("page still open", await p.E("location.hash === '#" + sel + "' && !!document.querySelector('main')"))
   } finally {
     console.log(k, sel, phone || "desktop", n, "checks", bad, "bad")
     await b.close()
