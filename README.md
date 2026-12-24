@@ -1,10 +1,18 @@
 # MoMo Finance animated assets
 
-Mascot animations for the MoMo Finance loan app, and a page to preview and download them.
+Animations for the MoMo Finance loan app, and a page to preview and download them.
 
 **Download page:** https://sivacs23.github.io/mmf-animated-assets/
 
-Four animations (Ready, In Progress, Overdue, Loan Completed), five ratios (3:2, 1:1, 4:5, 16:9, 9:16) and three backgrounds (transparent, light, dark). Links can point to one selection, for example `#overdue/1x1/dark`.
+The page is ordered by scenario, so start from what the customer sees:
+
+| Scenario         | Objects                                                                          | Character                                   |
+| ---------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
+| Loan application | Application submitted, In Review, Needs correction, Preparing offer, Offer ready |                                             |
+| Loan status      | Loan closed or cancelled                                                         | Ready, In Progress, Overdue, Loan Completed |
+| Payment          | Checking payment, Processing payment, Processing reverse                         |                                             |
+
+The character comes in five ratios (3:2, 1:1, 4:5, 16:9, 9:16), objects in 1:1. Everything comes on three backgrounds: transparent, light and dark. Links can point to one selection, for example `#overdue/1x1/dark` or `#checking_payment`.
 
 ## Which file to use
 
@@ -20,11 +28,18 @@ Four animations (Ready, In Progress, Overdue, Loan Completed), five ratios (3:2,
 | `.gif`         | half, 15 fps | email and chat. The transparent one has no soft shadow, a limit of the format |
 | `.png`         | full         | still picture                                                                 |
 
-Lottie files run at 30 fps. Frames 0 to 30 are the intro, 30 to 120 the loop, marked `intro` and `loop`. The other animated formats hold the loop only.
+Lottie files play an intro once and then loop. Both parts are marked in the file as `intro` and `loop`.
+
+|           | Speed  | Intro       | Loop          | MP4, WebM, GIF             | AVIF, WebP  |
+| --------- | ------ | ----------- | ------------- | -------------------------- | ----------- |
+| Character | 30 fps | frame 0–30  | frame 30–120  | loop                       | loop        |
+| Objects   | 60 fps | frame 0–180 | frame 180–360 | whole story, then restarts | whole story |
+
+Lottie files of objects also have an `outro` (frame 360–420) that leads back to the start. Leave it out in apps.
 
 **Install guide** on the page has short steps and ready code for Web, React, KBZPay, Android and iOS.
 
-The KBZPay mini app should use [`mini-app/`](mini-app): a small player that fits any screen, with an [example](mini-app/example.html).
+The KBZPay mini app should use the kits from the install guide, one zip of 0.3 to 0.7 MB per animation: a small player that fits any screen, a working example and the animation. Unzip more kits into the same folder to use more animations. Their source is [`mini-app/`](mini-app).
 
 ## Folders
 
@@ -32,7 +47,7 @@ The KBZPay mini app should use [`mini-app/`](mini-app): a small player that fits
 src/                 download page (React, TypeScript, Tailwind CSS, shadcn/ui)
 public/files/        <animation>/<ratio>/momo_<animation>_<ratio>_<background>.<format>
 public/assets/       logo and thumbnails
-mini-app/            KBZPay mini app kit
+mini-app/            player, example and animations for the KBZPay mini app kits
 tools/               asset tools
   pipeline/          artwork to Lottie, video and pictures (Python, Blender)
   pipeline/source/   original artwork
@@ -68,9 +83,19 @@ node tools/checks/check-navigation.cjs desktop
 node tools/checks/check-navigation.cjs phone
 ```
 
-The steps are in [`src/lib/guide.ts`](src/lib/guide.ts). Android and iOS steps are not covered by the test.
+Names, scenarios and descriptions are in [`src/lib/assets.ts`](src/lib/assets.ts). The steps are in [`src/lib/guide.ts`](src/lib/guide.ts). Android and iOS steps are not covered by the test.
 
-## Change an animation
+## Add object animations
+
+Put one folder per animation, with its exported files and `app/`, in one folder and run:
+
+```
+python tools/add-objects.py <folder>
+```
+
+Then list them in `src/lib/assets.ts`. The build stops if the list and the files do not agree.
+
+## Change a character animation
 
 Needs Python 3.12 or later, Blender 5 for video, and Edge or Chrome (set `BROWSER` if it is not found).
 

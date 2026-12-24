@@ -7,10 +7,12 @@ const PILL =
   "rounded-full text-sm data-active:bg-foreground data-active:text-background data-active:hover:text-background"
 
 export function RatioTabs({
+  ratios,
   value,
   onPick,
   className,
 }: {
+  ratios: readonly Ratio[]
   value: Ratio
   onPick: (r: Ratio) => void
   className?: string
@@ -18,7 +20,7 @@ export function RatioTabs({
   return (
     <Tabs value={value} onValueChange={(v) => onPick(v as Ratio)} className={className}>
       <TabsList aria-label="Image ratio" className={CAPSULE}>
-        {keys(RATIOS).map((r) => {
+        {ratios.map((r) => {
           const [w, h] = RATIOS[r],
             k = 14 / Math.max(w, h)
           return (

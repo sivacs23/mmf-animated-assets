@@ -3,9 +3,7 @@
 ;
 ;(function (root) {
 "use strict"
-var W = 768,
-H = 512,
-AVIF =
+var AVIF =
 "data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAAGGbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAACxpbG9jAAAAAEQAAAIAAQAAAAEAAAG/AAAAJgACAAAAAQAAAa4AAAARAAAAQmlpbmYAAAAAAAIAAAAaaW5mZQIAAAAAAQAAYXYwMUNvbG9yAAAAABppbmZlAgAAAAACAABhdjAxQWxwaGEAAAAAGmlyZWYAAAAAAAAADmF1eGwAAgABAAEAAADDaXBycAAAAJ1pcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAAA5waXhpAAAAAAEIAAAADGF2MUOBABwAAAAAOGF1eEMAAAAAdXJuOm1wZWc6bXBlZ0I6Y2ljcDpzeXN0ZW1zOmF1eGlsaWFyeTphbHBoYQAAAAAeaXBtYQAAAAAAAAACAAEEAQKDBAACBAEFhgcAAAA/bWRhdBIACgQYADYVMgcbAGmhABCgEgAKCBgANogIaDQgMhgcR4eF3dNNNMLAAACQNY48fsoNUFjP25w=",
 WEBP =
 "data:image/webp;base64,UklGRlgAAABXRUJQVlA4WAoAAAAQAAAAAQAAAQAAQUxQSAUAAAAAgICAgABWUDggLAAAAJABAJ0BKgIAAgAEAGgloAJ0ugADmAD+6zb/oTY9qK//Qk/+Js/4mz4AAAAA"
@@ -14,6 +12,9 @@ ready: { x: 196, w: 418, cx: 377, l: 20, r: 748 },
 in_progress: { x: 134, w: 458, cx: 215, cr: 400, l: 20, r: 748 },
 overdue: { x: 205, w: 395, cx: 383, l: 20, r: 748 },
 loan_completed: { x: 178, w: 450, cx: 370, l: 20, r: 748 },
+}
+function scene(st) {
+return SAFE[st] ? { w: 768, h: 512, intro: 30, end: 120, still: 45 } : { w: 720, h: 720, intro: 180, end: 360, still: 180 }
 }
 var cache = {},
 fmt
@@ -224,10 +225,11 @@ url("momo_" + state + "." + f + ".lottie"),
 function (ab) {
 try {
 var z = unzip(ab),
-t = z["a/" + state + ".json"],
+t,
 s = "",
 i,
 left
+for (i in z) if (/^a\/.*json$/.test(i)) t = z[i]
 for (i = 0; i < t.length; i += 8192) s += String.fromCharCode.apply(null, t.subarray(i, i + 8192))
 var j = JSON.parse(s),
 keep = []
@@ -254,7 +256,9 @@ end(null)
 })
 }
 function view(st, w, h, align) {
-var s = SAFE[st] || { x: 0, w: W, cx: W / 2, l: 0, r: W },
+var W = scene(st).w,
+H = scene(st).h,
+s = SAFE[st] || { x: 0, w: W },
 r = w / h,
 vw = H * r,
 vh = H,
@@ -266,7 +270,7 @@ vh = vw / r
 }
 if (vw >= W) x = (W - vw) / 2
 else x = (s.x * (W - vw)) / (W - s.w)
-k = Math.min(1, (s.cx - x - 5) / (s.cx - s.l), (x + vw - 5 - (s.cr || s.cx)) / (s.r - (s.cr || s.cx)))
+k = !s.cx ? 1 : Math.min(1, (s.cx - x - 5) / (s.cx - s.l), (x + vw - 5 - (s.cr || s.cx)) / (s.r - (s.cr || s.cx)))
 return {
 box: [x, align === "bottom" ? H - vh : (H - vh) / 2, vw, vh]
 .map(function (n) {
@@ -287,6 +291,7 @@ return (o.base || "") + f
 function mount(el, o) {
 var url = path(o),
 st = o.state,
+sc = scene(st),
 an,
 vw,
 data,
@@ -306,8 +311,8 @@ function svgImg(src) {
 var N = "http://www.w3.org/2000/svg",
 s = document.createElementNS(N, "svg"),
 i = document.createElementNS(N, "image")
-i.setAttribute("width", W)
-i.setAttribute("height", H)
+i.setAttribute("width", sc.w)
+i.setAttribute("height", sc.h)
 i.setAttributeNS("http://www.w3.org/1999/xlink", "href", src)
 s.appendChild(i)
 s.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%"
@@ -333,15 +338,15 @@ else an.pause()
 }
 function loop(from) {
 an.playSegments(
-from >= 30
-? [30, 120]
+from >= sc.intro
+? [sc.intro, sc.end]
 : [
-[0, 30],
-[30, 120],
+[0, sc.intro],
+[sc.intro, sc.end],
 ],
 true,
 )
-if (from >= 30) an.goToAndPlay(from - 30, true)
+if (from >= sc.intro) an.goToAndPlay(from - sc.intro, true)
 run()
 }
 function start(from) {
@@ -377,7 +382,7 @@ old.a.destroy()
 box.removeChild(old.d)
 }
 if (calm) {
-an.goToAndStop(45, true)
+an.goToAndStop(sc.still, true)
 } else an.goToAndStop(from || 0, true)
 if (from != null) return calm || loop(from)
 requestAnimationFrame(function () {

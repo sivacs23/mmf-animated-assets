@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { BookOpenIcon, DownloadIcon } from "lucide-react"
 import { AppSidebar } from "@/components/app-sidebar"
 import { GroundTabs, RatioTabs } from "@/components/pickers"
@@ -8,10 +8,21 @@ import { Button } from "@/components/ui/button"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
-import { GROUNDS, RATIOS, STATES, type Choice, type Ground, type Ratio, type State } from "@/lib/assets"
+import {
+  GROUNDS,
+  RATIOS,
+  STATES,
+  ratiosOf,
+  scenarioOf,
+  settle,
+  type Choice,
+  type Ground,
+  type Ratio,
+  type State,
+} from "@/lib/assets"
 import { cn } from "@/lib/utils"
 
-const START: Choice = { state: "ready", ratio: "16x9", ground: "transparent" }
+const START: Choice = { state: "application_submitted", ratio: "16x9", ground: "transparent" }
 
 // Links look like index.html#overdue/1x1/dark
 function fromLink(old: Choice): Choice {
@@ -24,7 +35,8 @@ function fromLink(old: Choice): Choice {
 }
 
 export default function App() {
-  const [choice, setChoice] = useState(() => fromLink(START))
+  const [wanted, setWanted] = useState(() => fromLink(START))
+  const choice = useMemo(() => settle(wanted), [wanted])
   const [open, setOpen] = useState(false)
   const [view, setView] = useState<View>("download")
   const [moved, setMoved] = useState<Move>(null)
@@ -33,7 +45,7 @@ export default function App() {
     setMoved(null)
     setOpen(true)
   }
-  const pick = useCallback((part: Partial<Choice>) => setChoice((c) => ({ ...c, ...part })), [])
+  const pick = useCallback((part: Partial<Choice>) => setWanted((c) => ({ ...c, ...part })), [])
 
   useEffect(() => {
     try {
@@ -43,7 +55,7 @@ export default function App() {
     }
   }, [choice])
   useEffect(() => {
-    const go = () => setChoice(fromLink)
+    const go = () => setWanted(fromLink)
     addEventListener("hashchange", go)
     return () => removeEventListener("hashchange", go)
   }, [])
@@ -65,7 +77,7 @@ export default function App() {
               <div className="min-w-0">
                 <h1 className="truncate text-lg font-semibold md:text-xl">{STATES[choice.state].name}</h1>
                 <p className="truncate text-sm text-muted-foreground tabular-nums">
-                  {w} × {h} px, 30 fps
+                  {scenarioOf(choice.state)}, {w} × {h} px, {STATES[choice.state].fps} fps
                 </p>
               </div>
             </div>
@@ -100,6 +112,7 @@ export default function App() {
             </div>
             <RatioTabs
               className="col-span-2 justify-self-center @min-[62rem]:order-2 @min-[62rem]:col-span-1"
+              ratios={ratiosOf(choice.state)}
               value={choice.ratio}
               onPick={(ratio) => pick({ ratio })}
             />

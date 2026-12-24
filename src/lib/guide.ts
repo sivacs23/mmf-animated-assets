@@ -1,7 +1,10 @@
-import { baseName, type Choice } from "@/lib/assets"
+import { STATES, baseName, type Choice } from "@/lib/assets"
 
 export type Step = { title: string; text?: string; file?: "json" | "kit"; code?: (c: Choice) => string }
 export type Guide = { steps: Step[]; note: string }
+
+const intro = (c: Choice) => STATES[c.state].intro
+const end = (c: Choice) => STATES[c.state].end
 
 /** Install steps per platform. The Web, React and KBZPay code is run by tools/checks/check-guide.cjs. */
 export const GUIDES = {
@@ -22,7 +25,7 @@ export const GUIDES = {
   });
   // intro once, then loop
   momo.addEventListener("DOMLoaded", function () {
-    momo.playSegments([[0, 30], [30, 120]], true);
+    momo.playSegments([[0, ${intro(c)}], [${intro(c)}, ${end(c)}]], true);
   });
 </script>`,
       },
@@ -53,7 +56,7 @@ export default function Momo() {
       })
       // intro once, then loop
       momo.addEventListener("DOMLoaded", () =>
-        momo.playSegments([[0, 30], [30, 120]], true))
+        momo.playSegments([[0, ${intro(c)}], [${intro(c)}, ${end(c)}]], true))
     })
     return () => {
       gone = true
@@ -72,7 +75,7 @@ export default function Momo() {
       { title: "Unzip it into a folder named momo, next to your page" },
       {
         title: "Paste this where it should appear",
-        code: (c) => `<div id="momo" style="width:100%;height:66vw"></div>
+        code: (c) => `<div id="momo" style="width:100%;height:${STATES[c.state].kind === "object" ? 80 : 66}vw"></div>
 <script src="momo/momo-player.js"></script>
 <script>
   // plays the intro once, then loops
@@ -83,7 +86,7 @@ export default function Momo() {
 </script>`,
       },
     ],
-    note: "The kit has all four animations, is always transparent and fits any box size. Change state to switch: ready, in_progress, overdue or loan_completed.",
+    note: "The kit holds this one animation, is always transparent and fits any box size. For more animations, unzip their kits into the same folder and change state.",
   },
   Android: {
     steps: [
@@ -142,8 +145,8 @@ class MomoViewController: UIViewController {
         momo.contentMode = .scaleAspectFit
         view.addSubview(momo)
         // intro once, then loop
-        momo.play(fromFrame: 0, toFrame: 30, loopMode: .playOnce) { [weak self] _ in
-            self?.momo.play(fromFrame: 30, toFrame: 120, loopMode: .loop)
+        momo.play(fromFrame: 0, toFrame: ${intro(c)}, loopMode: .playOnce) { [weak self] _ in
+            self?.momo.play(fromFrame: ${intro(c)}, toFrame: ${end(c)}, loopMode: .loop)
         }
     }
 }`,

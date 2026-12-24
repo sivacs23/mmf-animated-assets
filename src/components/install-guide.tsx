@@ -36,7 +36,7 @@ export function InstallGuide({ choice, platform, onPlatform }: Props) {
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="text-sm leading-6 font-semibold">{s.title}</h3>
                     {s.file === "json" && json && <DownloadButton asset={json} choice={choice} />}
-                    {s.file === "kit" && <KitButton />}
+                    {s.file === "kit" && <KitButton state={choice.state} />}
                   </div>
                   {s.text && <p className="col-start-2 text-sm text-muted-foreground">{s.text}</p>}
                   {s.code && <Code text={s.code(choice)} label={s.title} />}

@@ -1,4 +1,4 @@
-// Runs before every build. Makes the page's file list, previews and the mini app kit from public/files and mini-app/. All of its output is git-ignored.
+// Runs before every build. Makes the page's file list, previews and the mini app kits from public/files and mini-app/. All of its output is git-ignored.
 const fs = require("fs"),
   p = require("path"),
   z = require("zlib"),
@@ -6,7 +6,10 @@ const fs = require("fs"),
   A = p.join(R, "mini-app"),
   D = p.join(R, "public"),
   F = p.join(D, "files")
-const ST = ["ready", "in_progress", "overdue", "loan_completed"],
+const ST = fs
+    .readdirSync(A)
+    .map((f) => f.match(/^momo_(\w+)\.avif\.lottie$/)?.[1])
+    .filter(Boolean),
   rd = (f) => fs.readFileSync(f)
 fs.copyFileSync(p.join(A, "momo-player.js"), p.join(D, "assets/momo-player.js"))
 for (const s of ST) {
@@ -54,16 +57,24 @@ function zip(list) {
   return Buffer.concat([...L, c, e])
 }
 fs.mkdirSync(F, { recursive: true })
-fs.writeFileSync(
-  `${F}/momo_kbzpay_kit.zip`,
-  zip(
-    [
-      "example.html",
-      "momo-player.js",
-      ...ST.flatMap((s) => [".avif.lottie", ".webp.lottie", "_preview.webp", "_still.png"].map((e) => `momo_${s}${e}`)),
-    ].map((f) => [f, rd(`${A}/${f}`)]),
-  ),
-)
+for (const f of fs.readdirSync(F)) if (f.endsWith(".zip")) fs.unlinkSync(`${F}/${f}`)
+// One small kit per animation: the player, a working example and the four files the player chooses from
+const example = rd(`${A}/example.html`).toString()
+for (const s of ST)
+  fs.writeFileSync(
+    `${F}/momo_kbzpay_${s}.zip`,
+    zip([
+      [
+        "example.html",
+        Buffer.from(example.replaceAll("momo_ready", `momo_${s}`).replace('state: "ready"', `state: "${s}"`)),
+      ],
+      ["momo-player.js", rd(`${A}/momo-player.js`)],
+      ...[".avif.lottie", ".webp.lottie", "_preview.webp", "_still.png"].map((e) => [
+        `momo_${s}${e}`,
+        rd(`${A}/momo_${s}${e}`),
+      ]),
+    ]),
+  )
 const M = {},
   walk = (d) =>
     fs
@@ -75,4 +86,17 @@ const M = {},
       )
 walk(F)
 fs.writeFileSync(`${D}/assets/files.js`, "window.MOMO_FILES=" + JSON.stringify(M))
-console.log(Object.keys(M).length, "files,", (Object.values(M).reduce((a, b) => a + b, 0) / 1048576).toFixed(0), "MB")
+// The menu and the files must agree
+const listed = [
+  ...fs.readFileSync(p.join(R, "src/lib/assets.ts"), "utf8").matchAll(/^  (\w+): \{\s*\.\.\.(CHARACTER|OBJECT)/gm),
+].map((m) => m[1])
+const odd = [...listed.filter((s) => !ST.includes(s)), ...ST.filter((s) => !listed.includes(s))]
+if (odd.length) throw Error("In src/lib/assets.ts or in mini-app/, but not in both: " + odd.join(", "))
+console.log(
+  ST.length,
+  "animations,",
+  Object.keys(M).length,
+  "files,",
+  (Object.values(M).reduce((a, b) => a + b, 0) / 1048576).toFixed(0),
+  "MB",
+)

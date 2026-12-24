@@ -77,7 +77,7 @@ function unzip(file, to) {
       html = (body) => `<!doctype html><html><head><meta charset="utf-8"></head><body>${body}</body></html>`
     fs.copyFileSync(json, `${OUT}/web/${id}.json`)
     fs.writeFileSync(`${OUT}/web/index.html`, html(code.Web[0]))
-    unzip(p.join(DIST, "files/momo_kbzpay_kit.zip"), `${OUT}/kbz/momo`)
+    unzip(p.join(DIST, `files/momo_kbzpay_${st}.zip`), `${OUT}/kbz/momo`)
     fs.writeFileSync(`${OUT}/kbz/index.html`, html(code.KBZPay[0]))
     fs.copyFileSync(json, `${OUT}/react/public/${id}.json`)
     fs.writeFileSync(`${OUT}/react/Momo.jsx`, code.React.at(-1))
@@ -108,12 +108,12 @@ function unzip(file, to) {
         up = await q.E(`!!${seen} && ${seen}.getBoundingClientRect().height > 100`).catch(() => false)
       ck(`${name}: appears`, up)
       const shot = async () => (await q.S("Page.captureScreenshot", { format: "png" })).data
-      // The intro and one loop last 4 seconds. Movement after 6 means it loops.
-      await sl(6000)
+      // The intro and one loop last 4 seconds (characters) or 6 (objects). Movement after 7.5 means it loops.
+      await sl(7500)
       const a = await shot()
       await sl(700)
       const c = await shot()
-      ck(`${name}: still moving after 6 seconds`, a !== c)
+      ck(`${name}: still moving after 7.5 seconds`, a !== c)
       const n = await q.E(`document.querySelectorAll('svg, canvas').length`)
       ck(`${name}: one animation, no page errors`, n === 1 && q.errors() == 0, `${n} shown, ${q.errors()} errors`)
       fs.writeFileSync(`${OUT}/${name}.png`, Buffer.from(c, "base64"))

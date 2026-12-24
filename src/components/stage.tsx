@@ -75,7 +75,7 @@ export function Stage({ choice, children }: { choice: Choice; children: React.Re
             <div
               ref={box}
               role="img"
-              aria-label={`${STATES[choice.state].name}: ${STATES[choice.state].about}`}
+              aria-label={`${STATES[choice.state].name}: ${STATES[choice.state].shows}`}
               className="origin-top-left"
               style={{ width: w, height: h, transform: `scale(${k})` }}
             />

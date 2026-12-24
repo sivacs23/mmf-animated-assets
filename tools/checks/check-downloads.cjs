@@ -7,7 +7,6 @@ const C = require("../browser.cjs"),
   [, , k, sel, phone] = process.argv,
   [st, ra, bg] = sel.split("/"),
   id = `momo_${st}_${ra}_${bg}`,
-  N = { ready: "Ready", in_progress: "In Progress", overdue: "Overdue", loan_completed: "Loan Completed" },
   G = { transparent: "Transparent", light: "Light", dark: "Dark" }
 ;(async () => {
   const b = await C.browser(),
@@ -79,10 +78,7 @@ const C = require("../browser.cjs"),
       await click("document.querySelector('[data-sidebar=trigger]')", "menu")
       await sl(500)
     }
-    await click(
-      `[...document.querySelectorAll('[data-sidebar=menu-button]')].find(e=>e.textContent.startsWith(${JSON.stringify(N[st])}))`,
-      "animation",
-    )
+    await click(`document.querySelector('[data-animation="${st}"]')`, "animation")
     await sl(phone ? 600 : 200)
     await click(tab(ra.replace("x", ":")), "ratio")
     await click(tab(G[bg]), "background")
@@ -133,9 +129,10 @@ const C = require("../browser.cjs"),
       jg = await got(j, jf.length)
     ck("guide saves the selected Lottie", jg && jg.equals(jf))
     await click(tab("KBZPay"), "KBZPay")
-    const kit = fs.readFileSync(R + "/files/momo_kbzpay_kit.zip")
-    await click("document.querySelector('a[download=\"momo_kbzpay_kit.zip\"]')", "kit")
-    const g = await got("momo_kbzpay_kit.zip", kit.length)
+    const kn = `momo_kbzpay_${st}.zip`,
+      kit = fs.readFileSync(`${R}/files/${kn}`)
+    await click("document.querySelector('a[download=\"" + kn + "\"]')", "kit")
+    const g = await got(kn, kit.length)
     ck("kit", g && g.equals(kit))
     ck("no page errors", p.errors() == 0, p.errors())
     ck("page still open", await p.E("location.hash === '#" + sel + "' && !!document.querySelector('main')"))
