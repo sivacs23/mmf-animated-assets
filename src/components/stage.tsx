@@ -11,7 +11,7 @@ function previewData(state: string) {
     const all = (window.MOMO_DATA ??= {})
     if (all[state]) return done(all[state])
     const s = document.createElement("script")
-    s.src = `assets/preview_${state}.js`
+    s.src = `assets/preview_${state}.js?v=${ASSETS_VERSION}`
     s.onload = () => done(all[state] ?? {})
     s.onerror = () => done({})
     document.head.appendChild(s)
@@ -39,7 +39,10 @@ export function Stage({ choice, children }: { choice: Choice; children: React.Re
     const host = box.current!
     previewData(choice.state).then((d) => {
       if (!live || !window.momo) return
-      mine = player.current = window.momo.mount(host, { state: choice.state, url: (f) => d[f] ?? `assets/${f}` })
+      mine = player.current = window.momo.mount(host, {
+        state: choice.state,
+        url: (f) => d[f] ?? `assets/${f}?v=${ASSETS_VERSION}`,
+      })
       if (held.current) mine.pause()
     })
     return () => {
