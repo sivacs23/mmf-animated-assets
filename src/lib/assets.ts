@@ -40,6 +40,42 @@ export const STATES = {
     use: "The offer can be opened",
     shows: "An offer in a folder with a green tick and stars",
   },
+  rejected: {
+    ...OBJECT,
+    name: "Rejected",
+    use: "The bank said no",
+    shows: "A sad face and a warning sign in a magnifying glass over a loan document",
+  },
+  cancelled: {
+    ...OBJECT,
+    name: "Cancelled",
+    use: "The application was cancelled",
+    shows: "A sad face and a red cross in front of a loan document",
+  },
+  eligible_again: {
+    ...OBJECT,
+    name: "Eligible again",
+    use: "The customer can apply again",
+    shows: "A laughing face and a thumbs up in front of a loan document",
+  },
+  loan_amount_processing: {
+    ...OBJECT,
+    name: "Processing",
+    use: "The loan money is on its way",
+    shows: "An arrow swings from two stacks of notes to a wallet and an hourglass runs",
+  },
+  loan_amount_disbursed: {
+    ...OBJECT,
+    name: "Disbursed",
+    use: "The loan money is in the wallet",
+    shows: "Two stacks of notes grow in front of a wallet with a green tick",
+  },
+  loan_amount_error: {
+    ...OBJECT,
+    name: "Error",
+    use: "The loan money did not arrive",
+    shows: "An arrow bounces off a wallet beside a warning sign",
+  },
   ready: { ...CHARACTER, name: "Ready", use: "Everything is ready to start", shows: "Momo waves a chequered flag" },
   in_progress: {
     ...CHARACTER,
@@ -58,12 +94,6 @@ export const STATES = {
     name: "Loan Completed",
     use: "The loan is fully paid",
     shows: "Momo jumps with a gold flag",
-  },
-  loan_closed_or_cancelled: {
-    ...OBJECT,
-    name: "Loan closed or cancelled",
-    use: "The loan is no longer active",
-    shows: "A sad face and a warning sign in a magnifying glass over a loan document",
   },
   checking_payment: {
     ...OBJECT,
@@ -96,9 +126,13 @@ export const SCENARIOS: { name: string; states: State[] }[] = [
       "loan_application_needs_correction",
       "loan_application_preparing_offer",
       "loan_application_offer_ready",
+      "rejected",
+      "cancelled",
+      "eligible_again",
     ],
   },
-  { name: "Loan status", states: ["ready", "in_progress", "overdue", "loan_completed", "loan_closed_or_cancelled"] },
+  { name: "Loan amount", states: ["loan_amount_processing", "loan_amount_disbursed", "loan_amount_error"] },
+  { name: "Loan status", states: ["ready", "in_progress", "overdue", "loan_completed"] },
   { name: "Payment", states: ["checking_payment", "processing_payment", "processing_reverse"] },
 ]
 export const scenarioOf = (s: State) => SCENARIOS.find((g) => g.states.includes(s))!.name

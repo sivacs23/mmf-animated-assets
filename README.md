@@ -6,11 +6,12 @@ Animations for the MoMo Finance loan app, and a page to preview and download the
 
 The page is ordered by scenario, so start from what the customer sees:
 
-| Scenario         | Objects                                                                          | Character                                   |
-| ---------------- | -------------------------------------------------------------------------------- | ------------------------------------------- |
-| Loan application | Application submitted, In Review, Needs correction, Preparing offer, Offer ready |                                             |
-| Loan status      | Loan closed or cancelled                                                         | Ready, In Progress, Overdue, Loan Completed |
-| Payment          | Checking payment, Processing payment, Processing reverse                         |                                             |
+| Scenario         | Objects                                                                                                               | Character                                   |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Loan application | Application submitted, In Review, Needs correction, Preparing offer, Offer ready, Rejected, Cancelled, Eligible again |                                             |
+| Loan amount      | Processing, Disbursed, Error                                                                                          |                                             |
+| Loan status      |                                                                                                                       | Ready, In Progress, Overdue, Loan Completed |
+| Payment          | Checking payment, Processing payment, Processing reverse                                                              |                                             |
 
 The character comes in five ratios (3:2, 1:1, 4:5, 16:9, 9:16), objects in 1:1. Everything comes on three backgrounds: transparent, light and dark. Links can point to one selection, for example `#overdue/1x1/dark` or `#checking_payment`.
 
